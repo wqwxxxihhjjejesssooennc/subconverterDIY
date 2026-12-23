@@ -93,6 +93,8 @@ namespace toml
             if(conf.Icon.empty())
                 conf.Icon = find_or<String>(v, "img-url", "");
             conf.Icon = group_icon::normalize(conf.Icon);
+            if(v.contains("dialer-proxy"))
+                conf.DialerProxy = find_or<String>(v, "dialer-proxy", "");
             return conf;
         }
     };
@@ -300,6 +302,8 @@ namespace INIBinding
                         conf.UsingProvider.reserve(conf.UsingProvider.size() + list.size());
                         std::move(list.begin(), list.end(), std::back_inserter(conf.UsingProvider));
                     }
+                    else if(startsWith(vArray[i], "!!RELAY="))
+                        conf.DialerProxy = vArray[i].substr(8);
                     else
                         conf.Proxies.emplace_back(std::move(vArray[i]));
                 }
